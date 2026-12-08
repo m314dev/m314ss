@@ -1,4 +1,11 @@
-# m314ss
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.svg">
+  <img alt="m314ss: the right subtitle, in sync. Listens to the video, rejects subtitles from other films, and fixes late, drifting and cut ones." src="docs/hero-light.svg">
+</picture>
+
+[![Release](https://img.shields.io/github/v/release/m314dev/m314ss)](https://github.com/m314dev/m314ss/releases)
+[![Go Reference](https://pkg.go.dev/badge/github.com/m314dev/m314ss.svg)](https://pkg.go.dev/github.com/m314dev/m314ss)
+[![License: MIT](https://img.shields.io/github/license/m314dev/m314ss)](LICENSE)
 
 **Does this subtitle actually match this video?**
 
@@ -9,6 +16,8 @@ Give it a video and an SRT and it will try to determine whether the subtitle is 
 It doesn't need filenames, release names, hashes, or metadata to make that decision.
 
 It listens to the video.
+
+<img alt="Four real m314ss runs on one film: a subtitle 4.6 s late is synced, one timed for 25 fps is synced, one timed for a broadcast with an ad break is synced in two parts, and another film's subtitle is rejected." src="docs/demo.svg">
 
 ## The idea
 
@@ -23,6 +32,11 @@ Instead, m314ss searches thousands of possible timing offsets and looks at the *
 A real match tends to produce a clear spike around one particular offset.
 
 A wrong subtitle tends to produce noise without a convincing winner.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/spike-dark.svg">
+  <img alt="Hit rate against shift for one film. Its own subtitle, 4.6 s late, peaks at 71% at minus 4.5 s over a 19% chance level. Another film's subtitle never passes 30% and has no clear peak." src="docs/spike-light.svg">
+</picture>
 
 m314ss measures how far the winning offset stands out from the normal background (`sigma`) together with how much it improves over chance (`lift`). Both have to pass the acceptance threshold before the subtitle is considered a match.
 
@@ -192,6 +206,11 @@ It also fixes subtitles timed for **another cut** of the video: an ad break in t
 3. Both sides of every cut have to stand out on their own cues (sigma 5, judged against the offsets within 120 seconds of their own), and the strongest part has to pass the gate a whole subtitle does. That keeps a wrong subtitle from being stitched together out of lucky stretches, and lets a cut subtitle through even when no single offset fits enough of it.
 
 Parts are only suspected on the sampled audio. When there is a suspect, the whole audio is decoded once (per video) to place them, so most subtitles never pay for it. A subtitle just under the gate gets the same second look, since the sampled windows can miss the speech it times.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/results-dark.svg">
+  <img alt="91.5% of late or early subtitles synced, 91.7% of wrong-frame-rate subtitles synced, 88.4% of subtitles with an ad break synced, 0 of 1,602 wrong subtitles accepted." src="docs/results-light.svg">
+</picture>
 
 Tested on 893 titles that were never used for tuning, with a copy of each title's own subtitle shifted, stretched, or cut by an inserted ad break. On the 758 titles whose own subtitle matched, 91.5% of shifted copies, 91.7% of stretched copies and 88.4% of ad-break copies came out usable (90% of the cues within 0.5 s of the original), and none of 1602 subtitles of other titles got through.
 
